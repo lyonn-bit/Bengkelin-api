@@ -1,18 +1,22 @@
-## Getting Started
+# Bengkelin API
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+API PHP native untuk aplikasi desktop Bengkelin dan database MySQL/MariaDB `bengkelin`.
 
-## Folder Structure
+## Persiapan
 
-The workspace contains two folders by default, where:
+1. Jalankan Apache dan MySQL dari XAMPP.
+2. Pastikan database `bengkelin` yang sudah ada tersedia di phpMyAdmin.
+3. Terapkan sekali migrasi `database/migrations/001_extend_bengkelin_for_app.sql` pada database tersebut. Migrasi hanya menambah kolom dan tabel, mengisi metadata produk yang baru, serta menambahkan hak akses awal; tidak menghapus tabel atau data yang sudah ada.
+4. Konfigurasi default untuk XAMPP adalah host `127.0.0.1`, port `3306`, database `bengkelin`, user `root`, tanpa password. Untuk nilai lain, set `BENGKELIN_DB_HOST`, `BENGKELIN_DB_PORT`, `BENGKELIN_DB_NAME`, `BENGKELIN_DB_USER`, dan `BENGKELIN_DB_PASSWORD` di environment Apache.
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+## Menjalankan dan memeriksa
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+API dilayani Apache di `http://localhost/bengkelin-api/public`. Periksa koneksi aplikasi dan database dengan:
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+```text
+GET http://localhost/bengkelin-api/public/api/health
+```
 
-## Dependency Management
+Endpoint data memerlukan login dan menggunakan cookie sesi. Endpoint yang tersedia meliputi `/api/login`, `/api/logout`, `/api/produk`, `/api/users`, `/api/permissions`, `/api/pelanggan`, `/api/kendaraan`, `/api/pelayanan`, dan `/api/pelayanan/antrean`.
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+`BENGKELIN_API_URL` pada aplikasi Java dapat digunakan untuk mengubah URL dasar API.
