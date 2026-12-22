@@ -22,13 +22,15 @@ session_start();
 
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/DirectoryController.php';
+require_once __DIR__ . '/../app/controllers/KendaraanController.php';
+require_once __DIR__ . '/../app/controllers/PelangganController.php';
 require_once __DIR__ . '/../app/controllers/PelayananController.php';
 require_once __DIR__ . '/../app/controllers/ProductController.php';
 require_once __DIR__ . '/../app/controllers/UserController.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
-if ($basePath !== '' && str_starts_with($path, $basePath)) {
+if ($basePath !== '' && stripos($path, $basePath) === 0) {
     $path = substr($path, strlen($basePath));
 }
 $path = rtrim($path, '/') ?: '/';
@@ -88,11 +90,35 @@ try {
             $controller->savePermissions();
         }
     }
-    if ($path === '/api/pelanggan' && $method === 'GET') {
-        (new DirectoryController($pdo))->customers();
+    if ($path === '/api/pelanggan') {
+        $controller = new PelangganController($pdo);
+        if ($method === 'GET') {
+            $controller->index();
+        }
+        if ($method === 'POST') {
+            $controller->store();
+        }
+        if ($method === 'PUT') {
+            $controller->update();
+        }
+        if ($method === 'DELETE') {
+            $controller->delete();
+        }
     }
-    if ($path === '/api/kendaraan' && $method === 'GET') {
-        (new DirectoryController($pdo))->vehicles();
+    if ($path === '/api/kendaraan') {
+        $controller = new KendaraanController($pdo);
+        if ($method === 'GET') {
+            $controller->index();
+        }
+        if ($method === 'POST') {
+            $controller->store();
+        }
+        if ($method === 'PUT') {
+            $controller->update();
+        }
+        if ($method === 'DELETE') {
+            $controller->delete();
+        }
     }
     if ($path === '/api/pelayanan') {
         $controller = new PelayananController($pdo);

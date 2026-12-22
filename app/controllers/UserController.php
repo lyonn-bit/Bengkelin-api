@@ -107,7 +107,7 @@ class UserController
             api_response(['success' => false, 'message' => 'Daftar hak akses tidak valid.'], 400);
         }
 
-        $modules = ['users', 'produk', 'pelayanan', 'transaksi'];
+        $modules = ['users', 'produk', 'pelayanan', 'transaksi', 'pelanggan', 'kendaraan'];
         $roleStatement = $this->pdo->prepare('SELECT id FROM role WHERE nama_role = :role');
         $save = $this->pdo->prepare(
             'INSERT INTO hak_akses (id_role, modul_key, boleh_lihat, boleh_tambah, boleh_ubah, boleh_hapus)
