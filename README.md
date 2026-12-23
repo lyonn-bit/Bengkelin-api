@@ -2,6 +2,24 @@
 
 API PHP native untuk aplikasi desktop Bengkelin dan database MySQL/MariaDB `bengkelin`.
 
+## 🔗 Related Repositories
+
+Project **Bengkelin** dikembangkan menggunakan arsitektur terpisah yang terdiri dari tiga komponen utama yang saling terintegrasi:
+
+| Komponen | Repository |
+|---|---|
+| Desktop Application (Java Swing) | [Bengkelin App](https://github.com/lyonn-bit/Bengkelin-app) |
+| Backend API | [Bengkelin API](https://github.com/lyonn-bit/Bengkelin-api) |
+| Realtime Communication | [Bengkelin WebSocket](https://github.com/lyonn-bit/Bengkelin-websocket) |
+
+### Architecture Overview
+
+- **Bengkelin App:** Antarmuka desktop yang digunakan oleh pengguna untuk mengakses fitur aplikasi.
+- **Bengkelin API:** Menangani komunikasi antara aplikasi desktop dan database.
+- **Bengkelin WebSocket:** Menangani komunikasi realtime untuk pembaruan informasi dan status pelayanan.
+
+Ketiga repository tersebut merupakan bagian dari satu ekosistem aplikasi Bengkelin.
+
 ## Persiapan
 
 1. Jalankan Apache dan MySQL dari XAMPP.
