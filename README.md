@@ -17,6 +17,14 @@ API dilayani Apache di `http://localhost/bengkelin-api/public`. Periksa koneksi 
 GET http://localhost/bengkelin-api/public/api/health
 ```
 
-Endpoint data memerlukan login dan menggunakan cookie sesi. Endpoint yang tersedia meliputi `/api/login`, `/api/logout`, `/api/produk`, `/api/users`, `/api/permissions`, `/api/pelanggan`, `/api/kendaraan`, `/api/pelayanan`, dan `/api/pelayanan/antrean`.
+Endpoint data memerlukan login dan menggunakan cookie sesi. Endpoint yang tersedia meliputi `/api/login`, `/api/logout`, `/api/produk`, `/api/users`, `/api/permissions`, `/api/pelanggan`, `/api/kendaraan`, `/api/pelayanan`, `/api/pelayanan/antrean`, dan `/api/transaksi`.
+
+`/api/pelayanan` mendukung GET untuk daftar, POST untuk pendaftaran, dan PUT untuk
+perubahan status dari `Menunggu` ke `Dikerjakan` atau `Dikerjakan` ke `Selesai`.
+`/api/transaksi` mendukung GET untuk riwayat, POST untuk membuat transaksi dari
+pelanggan beserta daftar item produk (pelayanan selesai dapat ditautkan secara
+opsional), dan PUT untuk konfirmasi pembayaran. Stok produk dikurangi dan dicatat
+di tabel `stok` saat pembayaran berhasil. Endpoint menggunakan tabel yang telah
+tersedia pada `bengkelin_full.sql`; tidak diperlukan migrasi tambahan.
 
 `BENGKELIN_API_URL` pada aplikasi Java dapat digunakan untuk mengubah URL dasar API.

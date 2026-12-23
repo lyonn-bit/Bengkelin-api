@@ -26,6 +26,7 @@ require_once __DIR__ . '/../app/controllers/KendaraanController.php';
 require_once __DIR__ . '/../app/controllers/PelangganController.php';
 require_once __DIR__ . '/../app/controllers/PelayananController.php';
 require_once __DIR__ . '/../app/controllers/ProductController.php';
+require_once __DIR__ . '/../app/controllers/TransaksiController.php';
 require_once __DIR__ . '/../app/controllers/UserController.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
@@ -128,9 +129,24 @@ try {
         if ($method === 'POST') {
             $controller->store();
         }
+        if ($method === 'PUT') {
+            $controller->updateStatus();
+        }
     }
     if ($path === '/api/pelayanan/antrean' && $method === 'GET') {
         (new PelayananController($pdo))->nextQueue();
+    }
+    if ($path === '/api/transaksi') {
+        $controller = new TransaksiController($pdo);
+        if ($method === 'GET') {
+            $controller->index();
+        }
+        if ($method === 'POST') {
+            $controller->store();
+        }
+        if ($method === 'PUT') {
+            $controller->updatePayment();
+        }
     }
 
     api_response(['success' => false, 'message' => 'Endpoint tidak ditemukan.'], 404);

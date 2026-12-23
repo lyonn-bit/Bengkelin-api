@@ -12,13 +12,16 @@ class PelayananController
     {
         api_require_permission($this->pdo, 'pelayanan', 'lihat');
         $statement = $this->pdo->query(
-            'SELECT p.id, p.tanggal, p.nomor_antrean, p.waktu_masuk, p.status, p.qty,
+            'SELECT p.id AS id_pelayanan, p.id, p.id_pelanggan, p.tanggal, p.nomor_antrean, p.waktu_masuk,
+                    p.waktu_panggil, p.waktu_mulai, p.waktu_selesai, p.status, p.qty,
                     c.nama AS nama_pelanggan, v.nomor_polisi, v.merek_motor, v.tipe_motor,
-                    b.merek_ban, b.tipe_ban, b.ukuran_ban
+                    CONCAT(b.merek_ban, \' \', b.tipe_ban, \' \', b.ukuran_ban) AS produk_ban,
+                    b.merek_ban, b.tipe_ban, b.ukuran_ban, t.id AS id_transaksi
              FROM pelayanan p
              JOIN pelanggan c ON c.id = p.id_pelanggan
              JOIN kendaraan v ON v.id = p.id_kendaraan
              JOIN produk b ON b.id = p.id_produk
+             LEFT JOIN transaksi t ON t.id_pelayanan = p.id
              ORDER BY p.tanggal DESC, p.id DESC'
         );
         api_response(['success' => true, 'data' => $statement->fetchAll()]);
@@ -75,5 +78,54 @@ class PelayananController
         ]);
 
         api_response(['success' => true, 'message' => 'Pelayanan berhasil didaftarkan.', 'data' => ['id' => (int)$this->pdo->lastInsertId()]], 201);
+    }
+
+    public function updateStatus(): void
+    {
+        $userId = api_require_permission($this->pdo, 'pelayanan', 'ubah');
+        $data = api_request_data();
+        $serviceId = api_positive_int($data['id_pelayanan'] ?? null, 'id_pelayanan');
+        $status = trim((string)($data['status'] ?? ''));
+        $transitions = [
+            'Dikerjakan' => 'Menunggu',
+            'Selesai' => 'Dikerjakan',
+        ];
+        if (!isset($transitions[$status])) {
+            api_response(['success' => false, 'message' => 'Status pelayanan tidak valid.'], 400);
+        }
+
+        $statement = $this->pdo->prepare(
+            'UPDATE pelayanan
+             SET status = :status,
+                 waktu_panggil = CASE WHEN :called_status = \'Dikerjakan\' THEN COALESCE(waktu_panggil, CURTIME()) ELSE waktu_panggil END,
+                 waktu_mulai = CASE WHEN :started_status = \'Dikerjakan\' THEN COALESCE(waktu_mulai, CURTIME()) ELSE waktu_mulai END,
+                 waktu_selesai = CASE WHEN :finished_status = \'Selesai\' THEN CURTIME() ELSE waktu_selesai END,
+                 id_mekanik = CASE WHEN :mechanic_status = \'Dikerjakan\' THEN :user_id ELSE id_mekanik END
+             WHERE id = :id AND status = :expected_status'
+        );
+        $statement->execute([
+            'status' => $status,
+            'called_status' => $status,
+            'started_status' => $status,
+            'finished_status' => $status,
+            'mechanic_status' => $status,
+            'user_id' => $userId,
+            'id' => $serviceId,
+            'expected_status' => $transitions[$status],
+        ]);
+        if ($statement->rowCount() !== 1) {
+            $exists = $this->pdo->prepare('SELECT status FROM pelayanan WHERE id = :id');
+            $exists->execute(['id' => $serviceId]);
+            $currentStatus = $exists->fetchColumn();
+            if ($currentStatus === false) {
+                api_response(['success' => false, 'message' => 'Data pelayanan tidak ditemukan.'], 404);
+            }
+            api_response([
+                'success' => false,
+                'message' => 'Status pelayanan saat ini "' . $currentStatus . '" tidak dapat diubah menjadi "' . $status . '".',
+            ], 409);
+        }
+
+        api_response(['success' => true, 'message' => 'Status pelayanan berhasil diperbarui.']);
     }
 }
