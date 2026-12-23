@@ -21,7 +21,8 @@ class PelayananController
              JOIN pelanggan c ON c.id = p.id_pelanggan
              JOIN kendaraan v ON v.id = p.id_kendaraan
              JOIN produk b ON b.id = p.id_produk
-             LEFT JOIN transaksi t ON t.id_pelayanan = p.id
+             LEFT JOIN transaksi t
+                    ON t.id_pelayanan = p.id AND t.status_pembayaran <> \'Dibatalkan\'
              ORDER BY p.tanggal DESC, p.id DESC'
         );
         api_response(['success' => true, 'data' => $statement->fetchAll()]);

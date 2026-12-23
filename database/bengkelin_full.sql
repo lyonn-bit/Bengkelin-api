@@ -123,13 +123,16 @@ CREATE TABLE IF NOT EXISTS transaksi (
     id_metode_pembayaran INT NOT NULL,
     uang_diterima DECIMAL(12, 2) NOT NULL,
     kembali DECIMAL(12, 2) NOT NULL,
-    status_pembayaran ENUM('Belum Lunas', 'Lunas') NOT NULL DEFAULT 'Lunas',
+    status_pembayaran ENUM('Belum Lunas', 'Lunas', 'Dibatalkan') NOT NULL DEFAULT 'Lunas',
     nomor_bukti VARCHAR(30) UNIQUE,
     tanggal_cetak DATE NULL,
+    dibatalkan_pada DATETIME NULL,
+    dibatalkan_oleh INT NULL,
     FOREIGN KEY (id_user) REFERENCES `user`(id) ON UPDATE CASCADE ON DELETE RESTRICT,
     FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id) ON UPDATE CASCADE ON DELETE RESTRICT,
     FOREIGN KEY (id_pelayanan) REFERENCES pelayanan(id) ON UPDATE CASCADE ON DELETE SET NULL,
-    FOREIGN KEY (id_metode_pembayaran) REFERENCES metode(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    FOREIGN KEY (id_metode_pembayaran) REFERENCES metode(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (dibatalkan_oleh) REFERENCES `user`(id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS detail (

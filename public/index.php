@@ -147,6 +147,9 @@ try {
         if ($method === 'PUT') {
             $controller->updatePayment();
         }
+        if ($method === 'DELETE') {
+            $controller->cancel();
+        }
     }
 
     api_response(['success' => false, 'message' => 'Endpoint tidak ditemukan.'], 404);

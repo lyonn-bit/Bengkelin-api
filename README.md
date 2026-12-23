@@ -6,7 +6,7 @@ API PHP native untuk aplikasi desktop Bengkelin dan database MySQL/MariaDB `beng
 
 1. Jalankan Apache dan MySQL dari XAMPP.
 2. Pastikan database `bengkelin` yang sudah ada tersedia di phpMyAdmin.
-3. Terapkan sekali migrasi `database/migrations/001_extend_bengkelin_for_app.sql` pada database tersebut. Migrasi hanya menambah kolom dan tabel, mengisi metadata produk yang baru, serta menambahkan hak akses awal; tidak menghapus tabel atau data yang sudah ada.
+3. Terapkan migrasi yang belum dijalankan secara berurutan dari `database/migrations`. Migrasi menambah struktur/metadata dan hak akses tanpa menghapus tabel atau data yang sudah ada.
 4. Konfigurasi default untuk XAMPP adalah host `127.0.0.1`, port `3306`, database `bengkelin`, user `root`, tanpa password. Untuk nilai lain, set `BENGKELIN_DB_HOST`, `BENGKELIN_DB_PORT`, `BENGKELIN_DB_NAME`, `BENGKELIN_DB_USER`, dan `BENGKELIN_DB_PASSWORD` di environment Apache.
 
 ## Menjalankan dan memeriksa
@@ -23,8 +23,13 @@ Endpoint data memerlukan login dan menggunakan cookie sesi. Endpoint yang tersed
 perubahan status dari `Menunggu` ke `Dikerjakan` atau `Dikerjakan` ke `Selesai`.
 `/api/transaksi` mendukung GET untuk riwayat, POST untuk membuat transaksi dari
 pelanggan beserta daftar item produk (pelayanan selesai dapat ditautkan secara
-opsional), dan PUT untuk konfirmasi pembayaran. Stok produk dikurangi dan dicatat
-di tabel `stok` saat pembayaran berhasil. Endpoint menggunakan tabel yang telah
-tersedia pada `bengkelin_full.sql`; tidak diperlukan migrasi tambahan.
+opsional), PUT untuk konfirmasi pembayaran, dan DELETE untuk membatalkan transaksi
+yang belum lunas. Pembatalan bersifat soft delete: status serta waktu dan pengguna
+pembatalan disimpan, data transaksi tetap ada, dan transaksi yang sudah lunas
+tidak dapat dibatalkan. Stok produk dikurangi dan dicatat di tabel `stok` saat
+pembayaran berhasil. Terapkan migrasi
+`database/migrations/003_soft_cancel_transactions.sql` sebelum menggunakan fitur
+pembatalan pada database yang sudah ada; instalasi baru dapat memakai skema di
+`bengkelin_full.sql`.
 
 `BENGKELIN_API_URL` pada aplikasi Java dapat digunakan untuk mengubah URL dasar API.

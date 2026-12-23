@@ -86,7 +86,11 @@ class TransaksiController
                     $this->pdo->rollBack();
                     api_response(['success' => false, 'message' => 'Transaksi hanya dapat dikaitkan dengan pelayanan yang selesai.'], 409);
                 }
-                $existing = $this->pdo->prepare('SELECT id FROM transaksi WHERE id_pelayanan = :service_id LIMIT 1');
+                $existing = $this->pdo->prepare(
+                    "SELECT id FROM transaksi
+                     WHERE id_pelayanan = :service_id AND status_pembayaran <> 'Dibatalkan'
+                     LIMIT 1"
+                );
                 $existing->execute(['service_id' => $serviceId]);
                 if ($existing->fetchColumn() !== false) {
                     $this->pdo->rollBack();
@@ -341,6 +345,57 @@ class TransaksiController
             'success' => true,
             'message' => 'Pembayaran berhasil dikonfirmasi.',
             'data' => ['nomor_bukti' => $receiptNumber],
+        ]);
+    }
+
+    public function cancel(): void
+    {
+        $userId = api_require_permission($this->pdo, 'transaksi', 'hapus');
+        $transactionId = api_positive_int($_GET['id'] ?? null, 'id');
+
+        $this->pdo->beginTransaction();
+        try {
+            $query = $this->pdo->prepare(
+                'SELECT status_pembayaran FROM transaksi WHERE id = :id FOR UPDATE'
+            );
+            $query->execute(['id' => $transactionId]);
+            $transaction = $query->fetch();
+            if (!$transaction) {
+                $this->pdo->rollBack();
+                api_response(['success' => false, 'message' => 'Transaksi tidak ditemukan.'], 404);
+            }
+            if ($transaction['status_pembayaran'] !== 'Belum Lunas') {
+                $this->pdo->rollBack();
+                api_response([
+                    'success' => false,
+                    'message' => $transaction['status_pembayaran'] === 'Dibatalkan'
+                        ? 'Transaksi ini sudah dibatalkan.'
+                        : 'Transaksi lunas tidak dapat dibatalkan.',
+                ], 409);
+            }
+
+            $update = $this->pdo->prepare(
+                "UPDATE transaksi
+                 SET status_pembayaran = 'Dibatalkan',
+                     dibatalkan_pada = NOW(),
+                     dibatalkan_oleh = :user_id
+                 WHERE id = :id AND status_pembayaran = 'Belum Lunas'"
+            );
+            $update->execute([
+                'user_id' => $userId,
+                'id' => $transactionId,
+            ]);
+            $this->pdo->commit();
+        } catch (Throwable $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
+
+        api_response([
+            'success' => true,
+            'message' => 'Transaksi berhasil dibatalkan. Data tetap tersimpan.',
         ]);
     }
 }
